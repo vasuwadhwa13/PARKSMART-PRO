@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PARKSMART | Vehicle Management</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+  <section id="publicHome" class="public-home">
+    <header class="public-header">
+      <div class="public-brand"><span class="brand-icon">P</span><div><b>PARKSMART PRO</b><small>SMART PARKING MANAGEMENT</small></div></div>
+      <div class="public-header-actions"><span class="live"><i></i> LIVE AVAILABILITY</span><button id="openAdminLogin" class="admin-corner">Admin Login ↗</button></div>
+    </header>
+    <main class="public-main">
+      <section class="public-hero"><span class="eyebrow">WELCOME TO PARKSMART</span><h1>Find your parking space<br><em>before you arrive.</em></h1><p>Check live parking availability, view the waiting queue and register your vehicle in a few simple steps.</p></section>
+      <section class="public-stats">
+        <article><small>TOTAL PARKING SLOTS</small><b>60</b><span>20 spaces in each zone</span></article>
+        <article><small>AVAILABLE SLOTS</small><b id="publicAvailable">—</b><span>Ready to park</span></article>
+        <article><small>OCCUPIED SLOTS</small><b id="publicOccupied">—</b><span>Currently in use</span></article>
+        <article><small>WAITING QUEUE</small><b id="publicQueueCount">—</b><span>Vehicles waiting</span></article>
+      </section>
+      <section class="public-panel"><div class="public-panel-title"><div><span class="eyebrow">LIVE PARKING MAP</span><h2>Available and occupied spaces</h2><p>Green = available · Orange = occupied</p></div><button id="homeRefresh" class="secondary">↻ Refresh</button></div><div id="homeSlotGrid" class="home-slot-grid"><p>Connecting to parking server…</p></div></section>
+      <section class="public-two-col">
+        <article class="public-panel"><span class="eyebrow">FIFO WAITING LINE</span><h2>Current waiting queue</h2><p class="muted">See how many vehicles are waiting and their queue positions. Personal details are kept private.</p><div id="homeQueueList" class="home-queue-list">Loading queue…</div></article>
+        <article class="public-panel"><span class="eyebrow">CUSTOMER REGISTRATION</span><h2>Enroll your vehicle</h2><p class="muted">Choose a preferred zone. If no suitable slot is free, you can join the waiting queue.</p>
+          <form id="customerEnrollForm" class="public-form"><label>Vehicle registration number<input id="customerReg" maxlength="19" placeholder="e.g. PB10AB1234" required></label><label>Owner name<input id="customerOwner" maxlength="59" placeholder="Your full name" required></label><div class="form-row"><label>Vehicle type<select id="customerType"><option>Car</option><option>Bike</option><option>SUV</option><option>Other</option></select></label><label>Preferred zone<select id="customerZone"><option value="ANY">Any available zone</option><option value="A">Zone A – Ground</option><option value="B">Zone B – First floor</option><option value="C">Zone C – Second floor</option></select></label></div><button class="primary" type="submit">Register / Join waiting queue</button><p id="enrollMessage" class="form-message"></p></form>
+        </article>
+      </section>
+      <section class="public-panel tracking-panel"><div><span class="eyebrow">ALREADY REGISTERED?</span><h2>Track your parking session</h2><p class="muted">Enter the tracking ID provided when your vehicle was parked.</p></div><form id="customerLoginForm" class="tracking-form"><input id="trackingInput" placeholder="e.g. PS-000123-AB12CD34" required><button class="secondary" type="submit">Track my vehicle</button></form><p id="homeTrackingMessage" class="form-message"></p></section>
+      <section class="public-panel home-checkout-panel">
+        <div class="home-checkout-heading"><div><span class="eyebrow">VEHICLE PASSING OUT</span><h2>Calculate bill & exit parking</h2><p class="muted">Leaving the parking? Enter your vehicle registration and private tracking ID to calculate your final bill and release your parking space.</p></div><span class="pill purple-pill">CUSTOMER CHECKOUT</span></div>
+        <form id="homeCheckoutForm" class="home-checkout-form">
+          <label>Vehicle registration number<input id="homeCheckoutReg" maxlength="19" placeholder="e.g. PB10AB1234" required></label>
+          <label>Private tracking ID<input id="homeCheckoutTracking" maxlength="32" placeholder="e.g. PS-000123-AB12CD34" required></label>
+          <button class="primary" type="submit">Calculate my parking bill</button>
+        </form>
+        <p class="muted checkout-security-note">Both details are required to protect your parking session. Your bill is recalculated by the C server when you confirm departure.</p>
+        <div id="homeCheckoutResult" class="home-checkout-result hidden"></div>
+        <p id="homeCheckoutMessage" class="form-message"></p>
+      </section>
+    </main>
+    <footer class="public-footer">PARKSMART PRO <span>Academic DSA project · C backend</span></footer>
+  </section>
+
+  <section id="accessGate" class="access-gate hidden">
+    <div class="access-card"><button id="backHomeFromAdmin" class="back-link">← Back to customer home</button><div class="brand-icon">P</div><h1>PARKSMART PRO</h1><p>Administrator access only.</p>
+      <form id="adminLoginForm"><h3>Administrator login</h3><label>Admin PIN<input id="adminPin" type="password" inputmode="numeric" placeholder="Enter administrator PIN" required></label><button class="primary" type="submit">Open admin dashboard</button></form>
+      <small id="accessMessage" class="form-message">Demo PIN: 246810. Change it before public deployment.</small>
+    </div>
+  </section>
+  <section id="customerPortal" class="customer-portal hidden">
+    <div class="customer-card"><button id="backToAccess" class="back-link">← Back to customer home</button><span class="eyebrow">PARKSMART PRO / CUSTOMER PORTAL</span><h1>Your parking session</h1><p class="muted">This view only shows the vehicle associated with your private tracking ID.</p>
+      <div id="customerDetails">Loading your parking details…</div>
+      <section id="customerCheckout" class="customer-checkout-card">
+        <div class="panel-heading"><div><span class="eyebrow">VEHICLE PASSING OUT</span><h2>Checkout & final billing</h2></div><span class="pill purple-pill">YOUR VEHICLE ONLY</span></div>
+        <p class="muted">Review your parking duration and final amount before confirming your vehicle's departure.</p>
+        <div id="customerCheckoutPreview" class="result-box">Your live parking duration and estimated bill will appear here.</div>
+        <div class="customer-checkout-actions"><button id="customerCalculateCheckout" class="secondary" type="button">Calculate final bill</button><button id="customerConfirmCheckout" class="exit-btn" type="button" disabled>Confirm vehicle passing out</button></div>
+        <div id="customerCheckoutReceipt" class="checkout-receipt hidden"></div>
+      </section>
+      <div class="customer-route-actions"><button id="customerRouteButton" class="primary" type="button">Route parking space</button></div>
+      <div id="customerRoutePanel" class="route-card hidden"></div>
+      <div class="customer-actions"><button id="customerRefresh" class="primary">Refresh billing</button><button id="customerOverviewRefresh" class="secondary">Refresh availability</button></div>
+      <section class="customer-live-panel"><div class="customer-section-heading"><div><span class="eyebrow">LIVE FACILITY STATUS</span><h2>Parking slot availability</h2></div></div><div class="customer-capacity-stats"><div><b id="portalAvailable">—</b><small>Available</small></div><div><b id="portalOccupied">—</b><small>Occupied</small></div><div><b id="portalQueueCount">—</b><small>Waiting</small></div></div><div id="customerSlotGrid" class="customer-slot-grid"></div><div class="customer-section-heading queue-title"><div><span class="eyebrow">FIFO WAITING LINE</span><h2>Waiting queue</h2></div></div><p class="muted privacy-note">Queue identities are hidden for privacy. Positions and request times are shown.</p><div id="customerQueueList" class="customer-queue-list">Loading queue…</div></section>
+    </div>
+  </section>
+
+  <aside class="sidebar hidden">
+    <div class="brand"><span class="brand-icon">P</span><div><b>PARKSMART</b><small>VEHICLE MANAGEMENT</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav active" href="#overview">▦ <span>Overview</span></a>
+    <a class="nav" href="#register">＋ <span>Register Vehicle</span></a>
+    <a class="nav" href="#search">⌕ <span>Find Vehicle</span></a>
+    <a class="nav" href="#slots">▤ <span>Parking Slots</span></a>
+    <a class="nav" href="#records">▣ <span>Vehicle Records</span></a>
+    <a class="nav" href="#dsa-lab">⌘ <span>DSA Command Centre</span></a>
+    <a class="nav" href="#waiting">◷ <span>Waiting Queue</span></a>
+    <div class="sidebar-bottom"><div class="status-dot"></div><span>Local C server</span><b id="connection">Checking…</b></div>
+  </aside>
+
+  <main class="main hidden">
+    <header class="topbar">
+      <div><span class="eyebrow">PARKING OPERATIONS / LIVE OVERVIEW</span><h1>Parking dashboard</h1><p>Manage vehicles, monitor capacity and find parked vehicles.</p></div>
+      <div class="top-right"><button id="adminLogout" class="secondary">Logout</button><button id="adminHome" class="secondary">Customer home</button><span class="live"><i></i> SYSTEM LIVE</span><div class="avatar">AD</div></div>
+    </header>
+
+    <section class="stats" id="overview">
+      <article class="stat-card"><div class="stat-top"><span>Total capacity</span><span class="stat-icon blue">▦</span></div><strong id="total">60</strong><small>20 spaces in each of 3 zones</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Occupied</span><span class="stat-icon orange">▣</span></div><strong id="occupied">0</strong><small>Currently parked</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Available</span><span class="stat-icon green">✓</span></div><strong id="available">60</strong><small>Ready for allocation</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Hourly rate</span><span class="stat-icon purple">₹</span></div><strong id="rate">₹30</strong><small>Per started hour</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Vehicles today</span><span class="stat-icon purple">↗</span></div><strong id="today">0</strong><small>Active records loaded</small></article>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel" id="register">
+        <div class="panel-heading"><div><span class="eyebrow">QUICK ACTION</span><h2>Register & park vehicle</h2></div><span class="pill">C BACKEND</span></div>
+        <div class="rate-note">Parking tariff: <b>₹30 per started hour</b>. Minimum charge: ₹30.</div>
+        <form id="parkForm">
+          <label>Vehicle registration number<input id="reg" required maxlength="20" placeholder="e.g. PB10AB1234"></label>
+          <div class="form-row">
+            <label>Owner name<input id="owner" required maxlength="60" placeholder="Vehicle owner's name"></label>
+            <label>Vehicle type<select id="type"><option>Car</option><option>Bike</option><option>SUV</option><option>Other</option></select></label>
+          </div>
+          <label>Parking zone<select id="zone"><option value="A">Zone A – Ground floor (20 spaces)</option><option value="B">Zone B – First floor (20 spaces)</option><option value="C">Zone C – Second floor (20 spaces)</option></select></label>
+          <button class="primary" type="submit">＋ Allocate parking slot</button>
+          <p class="form-message" id="parkMessage"></p>
+        </form>
+      </article>
+
+      <article class="panel" id="search">
+        <div class="panel-heading"><div><span class="eyebrow">TREE-BASED LOOKUP</span><h2>Find a vehicle</h2></div><span class="pill purple-pill">BST SEARCH</span></div>
+        <p class="muted">Search by the vehicle registration number. The C backend performs the lookup using a Binary Search Tree.</p>
+        <form id="searchForm" class="search-form"><input id="searchReg" required placeholder="Enter registration number"><button class="primary" type="submit">Search</button></form>
+        <div id="searchResult" class="result-box empty">Search results will appear here.</div>
+        <div class="mini-note">Average BST search: O(log n) when reasonably balanced; worst case: O(n).</div>
+      </article>
+    </section>
+
+    <section class="panel slots-panel" id="slots">
+      <div class="panel-heading"><div><span class="eyebrow">SPACE MONITOR</span><h2>Parking slot overview · 60 bays</h2></div><div class="legend"><span><i class="free"></i> Available</span><span><i class="taken"></i> Occupied</span></div></div>
+      <div class="zone-capacity-row"><span>Zone A · Ground floor <b id="zoneAcount">0/20</b></span><span>Zone B · First floor <b id="zoneBcount">0/20</b></span><span>Zone C · Second floor <b id="zoneCcount">0/20</b></span></div><div id="slotGrid" class="slot-grid"></div>
+    </section>
+
+    <section class="panel navigation-panel" id="navigation">
+      <div class="panel-heading"><div><span class="eyebrow">DRIVER GUIDANCE</span><h2>Find your allocated parking location</h2></div><span class="pill purple-pill">PARKING ROUTE</span></div>
+      <div id="navigationEmpty" class="muted">Register a vehicle or search for a parked vehicle to display its route.</div>
+      <div id="navigationRoute" class="route-card hidden"></div>
+    </section>
+
+    <section class="panel dsa-panel" id="dsa-lab">
+      <div class="panel-heading"><div><span class="eyebrow">ALGORITHM INSIGHTS</span><h2>DSA command centre</h2></div><span class="pill purple-pill">LIVE STRUCTURES</span></div>
+      <div class="dsa-cards" id="dsaCards">
+        <article class="dsa-card"><span>Linked List</span><b id="dsaActive">—</b><small>Active vehicle nodes · O(n) traversal</small></article>
+        <article class="dsa-card"><span>Binary Search Tree</span><b>REG</b><small>Registration lookup · average O(log n)</small></article>
+        <article class="dsa-card"><span>B-Tree</span><b>ID</b><small>Multiway numeric ID index</small></article>
+        <article class="dsa-card"><span>Queue</span><b id="dsaQueue">0</b><small>FIFO waiting list</small></article>
+        <article class="dsa-card"><span>Stack</span><b id="dsaStack">0</b><small>Recent activity · LIFO</small></article>
+        <article class="dsa-card"><span>Graph</span><b>Dijkstra</b><small>Weighted shortest-path routing</small></article>
+        <article class="dsa-card"><span>B-Tree deletion</span><b>LIVE</b><small>Vehicle exit removes ID from multiway index</small></article>
+        <article class="dsa-card"><span>Capacity model</span><b>3 × 20</b><small>Independent zone slot arrays · 60 total</small></article>
+      </div>
+      <div class="id-search-row"><form id="idSearchForm"><label>Search active vehicle by numeric ID<input id="vehicleId" type="number" min="1" required placeholder="e.g. 1001"></label><button class="primary" type="submit">Search B-Tree + Binary Search</button></form><div id="idSearchResult" class="result-box empty">Try searching a vehicle ID to demonstrate indexed lookup.</div></div>
+      <div class="activity-heading"><div><span class="eyebrow">LIFO EVENT HISTORY</span><h3>Recent system activity</h3></div><span class="mini-note">Newest events appear first</span></div>
+      <div id="activityFeed" class="activity-feed"><div class="muted">Loading activity stack…</div></div>
+    </section>
+
+    <section class="panel waiting-panel" id="waiting">
+      <div class="panel-heading"><div><span class="eyebrow">FIFO SERVICE LINE</span><h2>Waiting list management</h2></div><span class="pill">QUEUE</span></div>
+      <div class="wait-grid"><form id="waitForm"><label>Vehicle registration<input id="waitReg" required maxlength="20" placeholder="PB10AB1234"></label><label>Owner name<input id="waitOwner" required maxlength="60" placeholder="Owner name"></label><label>Vehicle type<select id="waitType"><option>Car</option><option>Bike</option><option>SUV</option><option>Other</option></select></label><button class="primary" type="submit">＋ Join waiting queue</button><p id="waitMessage" class="form-message"></p></form><div><div class="queue-summary"><b id="queueCount">0</b><span>vehicles waiting for a slot</span></div><div class="table-wrap"><table><thead><tr><th>POSITION</th><th>REGISTRATION</th><th>OWNER</th><th>REQUESTED</th></tr></thead><tbody id="waitBody"><tr><td colspan="4" class="empty-cell">Queue is empty.</td></tr></tbody></table></div><button class="secondary promote-btn" id="promoteWait">Allocate next queued vehicle</button></div></div>
+    </section>
+
+    <section class="panel departure-panel" id="departure">
+      <div class="panel-heading"><div><span class="eyebrow">VEHICLE PASSING OUT</span><h2>Vehicle checkout & final billing</h2></div><span class="pill purple-pill">LINKED LIST + BST + B-TREE</span></div>
+      <p class="muted">Enter the registration number to calculate the final duration and bill before releasing the parking bay.</p>
+      <form id="checkoutForm" class="search-form"><input id="checkoutReg" required placeholder="Vehicle registration number"><button class="primary" type="submit">Calculate checkout bill</button></form>
+      <div id="checkoutPreview" class="result-box empty">Checkout details and final bill will appear here.</div>
+      <div id="checkoutReceipt" class="checkout-receipt hidden"></div>
+    </section>
+
+    <section class="panel records-panel" id="records">
+      <div class="panel-heading"><div><span class="eyebrow">CURRENT SESSION</span><h2>Parked vehicle records</h2></div><button class="secondary" id="refresh">↻ Refresh records</button></div>
+      <div class="table-wrap"><table><thead><tr><th>REGISTRATION</th><th>OWNER</th><th>TYPE</th><th>SLOT</th><th>ZONE / FLOOR</th><th>LIVE BILL / TIMER</th><th>CUSTOMER TRACKING ID</th><th>ACTION</th></tr></thead><tbody id="recordsBody"><tr><td colspan="8" class="empty-cell">Loading records…</td></tr></tbody></table></div>
+    </section>
+    <footer> P A R K S M A R T <span>Academic DSA project • C backend</span></footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
